@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff7fb">
+<title>一言みくじ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px 14px;
+ background:#fffafd;color:#382d43;
+ font-family:system-ui,"Noto Sans JP",sans-serif;
+}
+.app{max-width:520px;margin:auto}
+header,.panel{
+ background:white;border:1px solid #f0e5ef;
+ border-radius:22px;padding:22px;margin-bottom:16px;
+ box-shadow:0 5px 20px #39205a0b;
+}
+header{text-align:center;background:linear-gradient(135deg,#fff,#fff2f8)}
+.subtitle{font-size:11px;letter-spacing:3px;color:#a18aa9}
+h1{font-family:serif;font-size:38px;letter-spacing:6px;margin:10px 0;color:#49365c}
+h2{font-size:18px}
+p{line-height:1.8}
+button{
+ border:0;border-radius:30px;padding:14px 17px;
+ font-size:14px;font-weight:bold;cursor:pointer;
+}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(100deg,#fa83a2,#f5a1c8);color:white;width:100%}
+.secondary{background:#f2eafa;color:#70518c}
+.plain{background:white;border:1px solid #e9ddeb;color:#725b80}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.grid button{font-size:12px}
+.center{text-align:center}
+.muted{color:#95899c;font-size:13px}
+.hidden{display:none!important}
+.result{
+ border-radius:22px;padding:28px 18px;text-align:center;
+ border:4px double #ffffffaa;
+}
+.grade{font-family:serif;font-size:42px;font-weight:900;letter-spacing:6px}
+.phrase{font-size:19px;font-weight:bold;line-height:1.9;margin:20px 0}
+.small{font-size:11px;letter-spacing:2px}
+input,textarea,select{
+ width:100%;padding:13px;border:1px solid #e7dce9;
+ border-radius:12px;font-size:15px;background:white;margin:8px 0 15px;
+}
+textarea{min-height:110px;resize:vertical}
+.history-item{
+ padding:14px;border:1px solid #eee5f1;border-radius:14px;
+ margin-top:10px;background:white;
+}
+.pill{display:inline-block;border-radius:20px;padding:5px 12px;font-weight:bold;font-size:12px}
+footer{text-align:center;font-size:12px;color:#ad9eb0;padding:20px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div style="color:#e9a5bc;font-size:23px">✧ ♡ ✧</div>
+ <div class="subtitle">TODAY'S LITTLE FORTUNE</div>
+ <h1>一言みくじ</h1>
+ <p class="muted">今日のあなたに、ひとこと。</p>
+ <div style="color:#e9a5bc">✧ ✿ ✧</div>
+</header>
+
+<section id="home" class="panel center">
+ <div style="font-size:42px">🎀</div>
+ <h2>今日の運勢を占ってみよう！</h2>
+ <p class="muted">どんな一言が出るかは引いてからのお楽しみ。</p>
+ <button id="draw" class="primary">✨ おみくじを引く ✨</button>
+ <div class="grid">
+  <button id="showHistory" class="secondary">📖 過去の結果を見る</button>
+  <button id="showCreate" class="secondary">✏️ オリジナルおみくじを作る</button>
+ </div>
+ <p class="muted">全50種類＋あなたのオリジナル</p>
+</section>
+
+<section id="resultSection" class="hidden">
+ <p class="center">✧ あなたの今日の運勢 ✧</p>
+ <div id="resultCard" class="result">
+  <div class="small">HITOKOTO MIKUJI</div>
+  <div id="grade" class="grade"></div>
+  <div style="font-size:24px">✿ ♡ ✿</div>
+  <div id="phrase" class="phrase"></div>
+  <div class="small">あなたに届いた今日のひとこと</div>
+ </div>
+ <button id="again" class="primary" style="margin-top:15px">もう一度おみくじを引く</button>
+ <button id="backHome" class="plain" style="width:100%;margin-top:10px">トップに戻る</button>
+</section>
+
+<section id="history" class="panel hidden">
+ <h2>📖 過去の結果</h2>
+ <p class="muted">これまでに引いた結果が新しい順に表示されます。</p>
+ <div id="historyList"></div>
+ <button id="clearHistory" class="plain" style="width:100%;margin-top:15px">履歴をすべて削除</button>
+ <button class="secondary back" style="width:100%;margin-top:10px">トップに戻る</button>
+</section>
+
+<section id="create" class="panel hidden">
+ <h2>✏️ オリジナルおみくじを作る</h2>
+ <p class="muted">自分だけのおみくじの文章を作って追加しよう！</p>
+ <label>おみくじの運勢</label>
+ <select id="customGrade">
+  <option>大吉</option>
+  <option>超大吉</option>
+  <option>中吉</option>
+  <option>吉</option>
+  <option>小吉</option>
+  <option>末吉</option>
+  <option>凶</option>
+ </select>
+ <label>おみくじの一言</label>
+ <textarea id="customPhrase" maxlength="100" placeholder="例：今日はいつもより笑顔で過ごせそう！"></textarea>
+ <div class="muted" style="text-align:right"><span id="charCount">0</span>/100</div>
+ <button id="addCustom" class="primary">＋ 追加する</button>
+ <p id="createMessage" class="center" style="color:#e36b98"></p>
+ <button class="secondary back" style="width:100%">トップに戻る</button>
+</section>
+
+<footer>♡ 一言みくじ ♡<br>今日も素敵な一日になりますように。</footer>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+
+const phrases=[
+'図ではない',
+'ふつう！すごく普通の運勢！',
+'ふつうよりはちょっといい',
+'30年後は大吉',
+'実は去年は大吉でした',
+'大吉（仮）',
+'中吉以外',
+'やべめ（いい意味で）',
+'ガマンの時。',
+'勢いだけはある',
+'モテ期近し',
+'羞恥心を捨てるとイイコトありそう',
+'このくじを他人に見せてはならない（見せちゃダメ、絶対だよ）',
+'明日起きて初めて会話した人に話をすることになるでしょう',
+'相手が目を合わせてくれないのは、貴方が眩しすぎるからです',
+'嫌われてないよ。安心して、そんなに嫌われてないから',
+'運しか開けない',
+'うん○上昇中！',
+'今年、1回はいいことがありそう',
+'去年のあの出来事、やっと忘れられそう',
+'このくじを信じてはならぬ',
+'今年アレをすると、アレになれる！',
+'「あの有名人に似てる」って言われそう',
+'全部叶う過ぎる',
+'13個目の願いが叶う',
+'財布は落とさないで済みそう',
+'ついに「this is a pen」を使う時がきそう',
+'大吉か、それ以外か',
+'右側から見るとカワイイ',
+'顔にでるよ',
+'いい人でした。',
+'ドストエフスキー好きと仲良くなれそう',
+'モテ期逃しがち',
+'まだ本気出してないだけ',
+'円周率100桁暗記できる才能の持ち主',
+'嫌いな人に好かれている　思い当たらなければ逆',
+'昨日まで恥ずかしかったこと、今日はできそう！',
+'係長にまで昇り詰める才能の持ち主',
+'態度はすでに部長級',
+'給料以外は恵まれる',
+'今日は小さな幸せを見つけられそう！',
+'焦らなくても大丈夫。あなたのペースで進もう。',
+'思いがけない人からうれしい言葉をもらえそう。',
+'好きなことに夢中になると運気アップ！',
+'今日は自分をほめてあげる日。',
+'いつもより少し遠回りすると発見があるかも。',
+'笑顔が幸運を連れてくるでしょう。',
+'迷ったらワクワクする方を選んでみよう。',
+'なくしたと思ったものが見つかりそう。',
+'明日の自分にちょっと期待してみよう！'
+];
+
+const grades=['超大吉','大吉','中吉','吉','小吉','末吉','凶'];
+
+const palettes={
+ '超大吉':['#ffe6a8','#9a4b12'],
+ '大吉':['#ffdce8','#9b2855'],
+ '中吉':['#d8edff','#245b9c'],
+ '吉':['#dcf5d9','#286b45'],
+ '小吉':['#eee2ff','#65459b'],
+ '末吉':['#fff0cf','#89602c'],
+ '凶':['#e8e4ed','#51465e']
+};
+
+const HISTORY_KEY='hitokoto_history_v1';
+const CUSTOM_KEY='hitokoto_custom_v1';
+
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||'[]')}
+ catch(e){return []}
+}
+function save(key,data){
+ try{localStorage.setItem(key,JSON.stringify(data))}
+ catch(e){alert('保存できませんでした。端末の保存容量を確認してください。')}
+}
+
+let history=read(HISTORY_KEY);
+let custom=read(CUSTOM_KEY);
+
+function show(which){
+ ['home','resultSection','history','create'].forEach(id=>{
+  $(id).classList.toggle('hidden',id!==which);
+ });
+}
+
+function draw(){
+ const standard=phrases.map(p=>({phrase:p,grade:grades[Math.floor(Math.random()*grades.length)]}));
+ const all=standard.concat(custom);
+ if(!all.length)return;
+
+ const item=all[Math.floor(Math.random()*all.length)];
+
+ const result={
+  ...item,
+  date:new Date().toLocaleString('ja-JP')
+ };
+
+ history.unshift(result);
+ history=history.slice(0,100);
+ save(HISTORY_KEY,history);
+
+ renderResult(result);
+ show('resultSection');
+}
+
+function renderResult(item){
+ const colors=palettes[item.grade]||palettes['吉'];
+
+ $('resultCard').style.background=colors[0];
+ $('resultCard').style.color=colors[1];
+
+ $('grade').textContent=item.grade;
+ $('phrase').textContent=item.phrase;
+}
+
+function renderHistory(){
+ const list=$('historyList');
+ list.replaceChildren();
+
+ if(!history.length){
+  const empty=document.createElement('p');
+  empty.className='muted center';
+  empty.textContent='まだおみくじを引いていません。';
+  list.append(empty);
+  return;
+ }
+
+ history.forEach(item=>{
+  const div=document.createElement('div');
+  div.className='history-item';
+
+  const head=document.createElement('div');
+  head.style.display='flex';
+  head.style.justifyContent='space-between';
+  head.style.gap='8px';
+  head.style.alignItems='center';
+
+  const pill=document.createElement('span');
+  pill.className='pill';
+  pill.textContent=item.grade;
+
+  const colors=palettes[item.grade]||palettes['吉'];
+  pill.style.background=colors[0];
+  pill.style.color=colors[1];
+
+  const date=document.createElement('span');
+  date.className='muted';
+  date.style.fontSize='11px';
+  date.textContent=item.date||'';
+
+  head.append(pill,date);
+
+  const phrase=document.createElement('p');
+  phrase.style.fontWeight='bold';
+  phrase.textContent=item.phrase;
+
+  div.append(head,phrase);
+  list.append(div);
+ });
+}
+
+// おみくじを引く
+$('draw').addEventListener('click',draw);
+$('again').addEventListener('click',draw);
+
+// 画面移動
+$('backHome').addEventListener('click',()=>show('home'));
+
+$('showHistory').addEventListener('click',()=>{
+ renderHistory();
+ show('history');
+});
+
+$('showCreate').addEventListener('click',()=>{
+ show('create');
+});
+
+document.querySelectorAll('.back').forEach(button=>{
+ button.addEventListener('click',()=>show('home'));
+});
+
+// 履歴削除
+$('clearHistory').addEventListener('click',()=>{
+ if(confirm('過去の結果をすべて削除しますか？')){
+  history=[];
+  save(HISTORY_KEY,history);
+  renderHistory();
+ }
+});
+
+// 文字数表示
+$('customPhrase').addEventListener('input',()=>{
+ $('charCount').textContent=$('customPhrase').value.length;
+});
+
+// オリジナルおみくじ追加
+$('addCustom').addEventListener('click',()=>{
+ const phrase=$('customPhrase').value.trim();
+
+ if(!phrase){
+  $('createMessage').textContent='一言を入力してください。';
+  return;
+ }
+
+ const item={
+  phrase:phrase,
+  grade:$('customGrade').value
+ };
+
+ custom.push(item);
+ save(CUSTOM_KEY,custom);
+
+ $('customPhrase').value='';
+ $('charCount').textContent='0';
+ $('createMessage').textContent='♡ オリジナルおみくじを追加しました！';
+});
+
+})();
+</script>
+</body>
+</html>
